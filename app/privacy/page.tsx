@@ -24,8 +24,8 @@ export default function PrivacyPage() {
             <p className="mt-2">
               AnnoChat at annnochat.me, and the YouTube Factory app that asks for access to a YouTube channel, are
               operated by the same person. Questions go to{" "}
-              <a className="underline" href="mailto:muntajirwork11@gmail.com">
-                muntajirwork11@gmail.com
+              <a className="underline" href="mailto:support@annnochat.me">
+                support@annnochat.me
               </a>
               .
             </p>
@@ -61,8 +61,8 @@ export default function PrivacyPage() {
             <h2 className="text-xl font-medium text-white">Contact</h2>
             <p className="mt-2">
               Email{" "}
-              <a className="underline" href="mailto:muntajirwork11@gmail.com">
-                muntajirwork11@gmail.com
+              <a className="underline" href="mailto:support@annnochat.me">
+                support@annnochat.me
               </a>{" "}
               to ask what is stored or to request a deletion.
             </p>
