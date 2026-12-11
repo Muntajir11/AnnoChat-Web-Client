@@ -47,9 +47,12 @@ html {
   filter: none;
   transform: none;
 }
-:focus-visible {
-  outline: 3px solid var(--color-lemon);
-  outline-offset: 3px;
+/* In the base layer, so a component can opt out with a utility (the message box does). */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-lemon);
+    outline-offset: 3px;
+  }
 }
 
 /* Home page: greetings in many languages behind the hero card. A few light up in turn. */

@@ -30,7 +30,7 @@ function Control({
       aria-pressed={pressed}
       onClick={onClick}
       className={`tap flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] text-white ${
-        dark ? "bg-sea-deep/85" : "bg-sea"
+        dark ? "bg-sea-deep/85" : "bg-sea-1"
       }`}
     >
       {children}
@@ -189,7 +189,7 @@ export default function VideoChat({ onBack }: { onBack: () => void }) {
           )}
         </div>
 
-        <LocalVideoOverlay stream={localStream} />
+        {chat.matched && <LocalVideoOverlay stream={localStream} />}
 
         {chat.peerLeft ? (
           <div className="absolute inset-x-3 bottom-[max(26px,env(safe-area-inset-bottom))] z-30 mx-auto max-w-lg rounded-[28px] bg-sea-1 px-5 pt-[22px] pb-5" role="status">
@@ -251,7 +251,7 @@ export default function VideoChat({ onBack }: { onBack: () => void }) {
           </button>
         </div>
 
-        <div className="relative mt-2 min-h-0 flex-1">
+        <div className={`relative mt-2 min-h-0 flex-1 ${localStream ? "mb-[76px]" : ""}`}>
           <div className="absolute inset-0 overflow-hidden rounded-[28px] bg-sea-2">
             {localStream && isVideoEnabled ? (
               <StreamVideo stream={localStream} mirrored muted className="h-full w-full" />
@@ -283,7 +283,7 @@ export default function VideoChat({ onBack }: { onBack: () => void }) {
             )}
           </div>
           {localStream && (
-            <div className="absolute -bottom-7 left-1/2 flex -translate-x-1/2 gap-2.5">
+            <div className="absolute inset-x-0 -bottom-[76px] flex justify-center gap-2.5">
               <Control label={micLabel} onClick={toggleAudio} pressed={!isAudioEnabled}>
                 {isAudioEnabled ? <MicIcon /> : <MicOffIcon />}
               </Control>
@@ -297,7 +297,7 @@ export default function VideoChat({ onBack }: { onBack: () => void }) {
           )}
         </div>
 
-        <h1 className="mt-12 font-display text-[32px] leading-[1.05] font-extrabold" aria-live="polite">
+        <h1 className="mt-6 font-display text-[32px] leading-[1.05] font-extrabold" aria-live="polite">
           {chat.searching ? "Finding someone…" : localStream ? "Looking good?" : "Video chat"}
         </h1>
         <p className="mt-2 text-[15px] leading-snug text-foam">

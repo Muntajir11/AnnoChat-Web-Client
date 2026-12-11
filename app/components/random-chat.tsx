@@ -214,7 +214,7 @@ export default function RandomChat({ onBack }: { onBack: () => void }) {
             <button type="button" onClick={() => chat.next()} className="tap h-[52px] shrink-0 rounded-[18px] bg-white px-[18px] text-base font-bold text-ink">
               Next
             </button>
-            <label className="flex h-[52px] min-w-0 flex-1 items-center rounded-[18px] bg-sea-1 px-4 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-lemon">
+            <label className="flex h-[52px] min-w-0 flex-1 items-center rounded-[18px] bg-sea-1 px-4 transition-colors focus-within:bg-sea-2">
               <span className="sr-only">Message</span>
               <input
                 ref={inputRef}

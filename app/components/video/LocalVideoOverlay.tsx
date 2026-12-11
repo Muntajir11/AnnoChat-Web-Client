@@ -2,6 +2,12 @@
 
 import { useEffect, useRef, useState, type PointerEvent } from "react"
 
+// Keep the self view this far from the sides, above the call controls and below the top bar.
+const EDGE = 12
+const BOTTOM = 100
+const TOP = 76
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+
 /** A video element bound to a stream. Your own camera is mirrored, like a mirror. */
 export function StreamVideo({
   stream,
@@ -30,21 +36,27 @@ export function StreamVideo({
   )
 }
 
-/** Your camera in a small, draggable window over the stranger's video. */
+/** Your camera in a small, draggable window over the stranger's video. It stays on screen,
+ *  clear of the top bar and the call controls. */
 export function LocalVideoOverlay({ stream }: { stream: MediaStream | null }) {
   const [pos, setPos] = useState({ x: 14, y: 124 })
-  const drag = useRef<{ x: number; y: number; px: number; py: number } | null>(null)
+  const drag = useRef<{ x: number; y: number; px: number; py: number; maxX: number; maxY: number } | null>(null)
 
   function onPointerDown(e: PointerEvent<HTMLDivElement>) {
-    drag.current = { x: pos.x, y: pos.y, px: e.clientX, py: e.clientY }
-    e.currentTarget.setPointerCapture(e.pointerId)
+    const el = e.currentTarget
+    const box = el.offsetParent as HTMLElement | null
+    const maxX = Math.max(EDGE, (box?.clientWidth ?? window.innerWidth) - el.offsetWidth - EDGE)
+    const maxY = Math.max(BOTTOM, (box?.clientHeight ?? window.innerHeight) - el.offsetHeight - TOP)
+    drag.current = { x: pos.x, y: pos.y, px: e.clientX, py: e.clientY, maxX, maxY }
+    el.setPointerCapture(e.pointerId)
   }
 
   function onPointerMove(e: PointerEvent<HTMLDivElement>) {
-    if (!drag.current) return
+    const d = drag.current
+    if (!d) return
     setPos({
-      x: Math.max(0, drag.current.x + (drag.current.px - e.clientX)),
-      y: Math.max(0, drag.current.y + (drag.current.py - e.clientY)),
+      x: clamp(d.x + (d.px - e.clientX), EDGE, d.maxX),
+      y: clamp(d.y + (d.py - e.clientY), BOTTOM, d.maxY),
     })
   }
 
@@ -56,6 +68,7 @@ export function LocalVideoOverlay({ stream }: { stream: MediaStream | null }) {
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={() => (drag.current = null)}
+      onPointerCancel={() => (drag.current = null)}
     >
       <StreamVideo stream={stream} mirrored muted className="h-full w-full" />
     </div>
