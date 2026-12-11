@@ -1,276 +1,150 @@
 @import "tailwindcss";
 
-:root {
-  --vh: 100vh;
+/* Ocean + lemon. Names describe the role, not the hue. */
+@theme {
+  --font-sans: "Onest Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Baloo 2", "Onest Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-sea: #0b4f5c;
+  --color-sea-deep: #073c46;
+  --color-sea-1: #14606e;
+  --color-sea-2: #1d7180;
+  --color-ink: #083a44;
+  --color-lemon: #ffe45c;
+  --color-foam: #c2eef2;
+  --color-mist: #93c3cb;
+  --color-card-text: #2f5560;
+  --color-card-muted: #4a6a72;
+  --color-rule: #e0eef0;
+  --color-live: #1f9d55;
 }
 
-@supports (height: 100dvh) {
-  :root {
-    --vh: 100dvh;
-  }
-}
-
-/* Global prevention of pull-to-refresh and zoom */
 html {
-  touch-action: manipulation;
+  color-scheme: dark;
+  background: var(--color-sea);
   -webkit-text-size-adjust: 100%;
-  -ms-text-size-adjust: 100%;
-  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
-  overscroll-behavior: none;
-  -webkit-overflow-scrolling: touch;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+  scroll-behavior: smooth;
 }
 
-html,
-body {
-  height: var(--vh);
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  overscroll-behavior: none;
-  -webkit-overscroll-behavior: none;
+/* Pressable things: a small press-in, and a clear keyboard ring. */
+.tap {
+  cursor: pointer;
+  transition:
+    transform 0.15s ease-out,
+    filter 0.15s ease-out;
+}
+.tap:hover {
+  filter: brightness(1.07);
+}
+.tap:active {
+  transform: scale(0.97);
+}
+.tap:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  filter: none;
+  transform: none;
+}
+:focus-visible {
+  outline: 3px solid var(--color-lemon);
+  outline-offset: 3px;
 }
 
-/* Video call active state - complete protection */
-body.video-call-active {
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  overflow: hidden !important;
-  touch-action: manipulation !important;
-  -webkit-touch-callout: none !important;
-  -webkit-user-select: none !important;
-  -moz-user-select: none !important;
-  -ms-user-select: none !important;
-  user-select: none !important;
-  -webkit-tap-highlight-color: transparent !important;
-  overscroll-behavior: none !important;
-  -webkit-overscroll-behavior: none !important;
-  -webkit-overflow-scrolling: touch !important;
+/* Home page: greetings in many languages behind the hero card. A few light up in turn. */
+.greetings span {
+  display: inline-block;
+  margin: 6px 18px;
+  color: rgb(255 255 255 / 0.1);
 }
-
-/* Prevent zoom on all video call elements */
-body.video-call-active * {
-  touch-action: manipulation !important;
-  -webkit-touch-callout: none !important;
-  -webkit-user-select: none !important;
-  -moz-user-select: none !important;
-  -ms-user-select: none !important;
-  user-select: none !important;
-  -webkit-tap-highlight-color: transparent !important;
-  -webkit-user-drag: none !important;
+.greetings .lit {
+  animation: lit 6s ease-in-out infinite;
 }
-
-/* Allow dragging only for video elements */
-body.video-call-active .cursor-move {
-  touch-action: manipulation !important;
-  -webkit-user-drag: none !important;
+.greetings .lit:nth-of-type(3) {
+  animation-delay: 1.5s;
 }
-
-* {
-  box-sizing: border-box;
+.greetings .lit:nth-of-type(4) {
+  animation-delay: 3s;
 }
-
-.messagesContainer::-webkit-scrollbar {
-  display: none;
+.greetings .lit:nth-of-type(10) {
+  animation-delay: 4.5s;
 }
-
-/* Updated for inline chat compatibility */
-.typingIndicatorContainer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  padding-left: 8px;
-  margin: 8px 0;
-}
-
-/* Adjusted for dark theme */
-.typingIndicatorBubble {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 40px;
-  background-color: #2d2f33; /* darker gray for dark mode */
-  border-radius: 12px;
-  padding: 0 8px;
-}
-
-/* Brighter dot color for visibility on dark background */
-.typingIndicatorBubbleDot {
-  width: 6px;
-  height: 6px;
-  margin: 0 2px;
-  background-color: #ccc; /* light gray dot */
-  border-radius: 50%;
-  animation-name: bounce;
-  animation-duration: 1.3s;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
-.typingIndicatorBubbleDot:nth-of-type(2) {
-  animation-delay: 0.15s;
-}
-
-.typingIndicatorBubbleDot:nth-of-type(3) {
-  animation-delay: 0.3s;
-}
-
-@keyframes bounce {
+@keyframes lit {
   0%,
-  60%,
+  70%,
   100% {
-    transform: translateY(0);
+    color: rgb(255 255 255 / 0.1);
   }
-  30% {
-    transform: translateY(-4px);
-  }
-}
-
-/* Custom breakpoint for extra small screens */
-@media (min-width: 375px) {
-  .xs\:inline {
-    display: inline;
-  }
-  .xs\:hidden {
-    display: none;
+  20%,
+  45% {
+    color: #fff;
   }
 }
 
-/* Mobile safe area support */
-.pb-safe {
-  padding-bottom: env(safe-area-inset-bottom, 1rem);
+/* "Finding someone": one greeting at a time inside the lemon bubble. */
+.cycle > span {
+  opacity: 0;
+  animation: cycle 6s infinite;
 }
-
-.pt-safe {
-  padding-top: env(safe-area-inset-top, 1rem);
+.cycle > span:nth-child(2) {
+  animation-delay: 1s;
 }
-
-/* Enhanced local video container - draggable on all devices */
-.smooth-transition {
-  transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1), top 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s
-    cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+.cycle > span:nth-child(3) {
+  animation-delay: 2s;
 }
-
-/* Enhanced visual feedback when dragging */
-.smooth-transition:active {
-  transform: scale(1.05);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.1), 0 0 20px rgba(59, 130, 246, 0.3);
+.cycle > span:nth-child(4) {
+  animation-delay: 3s;
 }
-
-/* Ensure video elements respect parent container rounded corners */
-video {
-  border-radius: inherit;
+.cycle > span:nth-child(5) {
+  animation-delay: 4s;
 }
-
-/* Mobile-specific styles */
-@media (max-width: 768px) {
-  /* Ensure full screen video on mobile - only for remote video */
-  .video-container > video[class*="object-cover"] {
-    object-fit: cover !important;
-    width: 100vw !important;
-    height: 100vh !important;
+.cycle > span:nth-child(6) {
+  animation-delay: 5s;
+}
+@keyframes cycle {
+  0%,
+  2% {
+    opacity: 0;
+    transform: translateY(8px);
   }
-
-  /* Touch-friendly controls */
-  button {
-    min-height: 48px;
-    min-width: 48px;
+  6%,
+  14% {
+    opacity: 1;
+    transform: none;
   }
-
-  /* Prevent zoom on touch */
-  .smooth-transition {
-    touch-action: manipulation;
-    -webkit-touch-callout: none;
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  /* Prevent mobile browser UI bouncing during video calls */
-  .video-call-active {
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    height: 100vh !important;
-    height: calc(var(--vh, 1vh) * 100) !important;
-    width: 100vw !important;
-    overflow: hidden !important;
-    overscroll-behavior: none !important;
-    -webkit-overflow-scrolling: touch !important;
-  }
-
-  /* Prevent zoom and unwanted touch behaviors */
-  .video-call-active * {
-    touch-action: manipulation !important;
-    -webkit-touch-callout: none !important;
-    -webkit-user-select: none !important;
-    user-select: none !important;
-  }
-
-  /* iOS Safari specific fixes */
-  @supports (-webkit-touch-callout: none) {
-    .video-call-active {
-      height: -webkit-fill-available !important;
-    }
+  18%,
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
   }
 }
 
-/* Prevent double-tap zoom globally on mobile */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .greetings .lit,
+  .cycle > span {
+    animation: none;
+  }
+  .cycle > span:first-child {
+    opacity: 1;
+  }
+  .tap {
+    transition: none;
+  }
+  .tap:active {
+    transform: none;
+  }
+}
+
 @media (max-width: 768px) {
   * {
     touch-action: manipulation;
   }
 }
 
-/* Enhanced button hover effects */
-@keyframes pulse-glow {
-  0%,
-  100% {
-    box-shadow: 0 0 5px rgba(59, 130, 246, 0.3);
-  }
-  50% {
-    box-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
-  }
-}
-
-.animate-pulse-glow {
-  animation: pulse-glow 2s ease-in-out infinite;
-}
-
-/* Smooth gradient animations */
-@keyframes gradient-shift {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
-.animate-gradient {
-  background-size: 200% 200%;
-  animation: gradient-shift 3s ease infinite;
-}
-
-/* Status indicator animations */
-@keyframes status-pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.7;
-    transform: scale(1.1);
-  }
-}
-
-.animate-status-pulse {
-  animation: status-pulse 2s ease-in-out infinite;
+video {
+  background: var(--color-sea-deep);
 }

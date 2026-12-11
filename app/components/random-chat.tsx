@@ -1,31 +1,22 @@
 "use client"
 
 import { useEffect, useRef, useState, type FormEvent } from "react"
-import { Send, Users, RefreshCw, XCircle, ArrowLeft, Flag } from "lucide-react"
 import { useSignaling } from "../hooks/useSignaling"
 import { usePeerChat } from "../hooks/usePeerChat"
 import { MAX_INPUT_CHARS, MAX_RELAY_TEXT } from "../lib/protocol"
+import { GreetingBubble } from "./brand"
+import { BackIcon, FlagIcon, SendIcon } from "./icons"
+import { ConnectionBanner, ReportSheet, StrangerAvatar } from "./chat-parts"
 
-function connectionLabel(status: string) {
-  if (status === "ready") return "Online"
-  if (status === "connecting") return "Connecting…"
-  if (status === "reconnecting") return "Reconnecting…"
-  if (status === "closed") return "Offline"
-  return "Idle"
-}
-
-export default function RandomChat({ onBack }: { onBack?: () => void }) {
+export default function RandomChat({ onBack }: { onBack: () => void }) {
   const [inputValue, setInputValue] = useState("")
-  const [reported, setReported] = useState(false)
+  const [reporting, setReporting] = useState(false)
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  const autoStarted = useRef(false)
   const signaling = useSignaling()
-  const chat = usePeerChat({
-    send: signaling.send,
-    onFrame: signaling.onFrame,
-    mode: "text",
-  })
+  const chat = usePeerChat({ send: signaling.send, onFrame: signaling.onFrame, mode: "text" })
 
   useEffect(() => {
     void signaling.connect("text")
@@ -33,161 +24,238 @@ export default function RandomChat({ onBack }: { onBack?: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- connect once per mount
   }, [])
 
+  // People came here from "Start text chat", so start looking as soon as we're connected.
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
+    if (signaling.status === "ready" && !autoStarted.current) {
+      autoStarted.current = true
+      chat.find()
+    }
+  }, [signaling.status, chat])
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" })
   }, [chat.messages, chat.peerTyping])
 
+  const ready = chat.matched && chat.transport !== "none"
   useEffect(() => {
-    if (!chat.matched) setReported(false)
-  }, [chat.matched])
+    if (ready) inputRef.current?.focus()
+  }, [ready])
 
-  const status = chat.matched
-    ? chat.connectFailed
-      ? "Couldn't connect — find someone else."
-      : chat.transport === "none"
-        ? "Matched! Connecting…"
-        : "Matched! Say hello to your stranger."
-    : chat.searching
-      ? "Searching for a match..."
-      : chat.chatError || signaling.error || 'Press "Find" to start chatting'
-
-  const placeholder = !chat.matched
-    ? "Find a match to chat"
-    : chat.transport === "none"
-      ? "Connecting…"
-      : "Type a message…"
+  // Close the report sheet if the match ends underneath it (adjusting state during render).
+  const [wasMatched, setWasMatched] = useState(chat.matched)
+  if (wasMatched !== chat.matched) {
+    setWasMatched(chat.matched)
+    if (!chat.matched) setReporting(false)
+  }
 
   const maxLen = chat.transport === "relay" ? MAX_RELAY_TEXT : MAX_INPUT_CHARS
+  const messages = chat.messages.filter((m) => m.sender !== "system")
+  const inConversation = chat.matched || chat.peerLeft
 
   const handleSend = (e: FormEvent) => {
     e.preventDefault()
-    if (!chat.matched || !inputValue.trim()) return
+    const text = inputValue.trim()
+    if (!ready || !text) return
     chat.sendTyping(false)
-    const ok = chat.sendMessage(inputValue.trim())
-    if (ok) setInputValue("")
+    if (chat.sendMessage(text)) setInputValue("")
   }
 
-  return (
-    <div className="flex flex-col h-[100dvh] w-full bg-gray-900 text-gray-100 overflow-hidden">
-      <header className="bg-gray-800 px-3 py-3 sm:p-4 shadow-md flex justify-between items-center gap-2">
-        <div className="flex items-center min-w-0">
-          {onBack && (
-            <button onClick={onBack} aria-label="Back" className="mr-3 shrink-0 text-gray-300 hover:text-white">
-              <ArrowLeft className="w-6 h-6" />
-            </button>
-          )}
-          <h1 className="text-xl font-bold text-emerald-400 truncate">AnnoChat</h1>
+  const leaveAndGoHome = () => {
+    if (chat.matched) chat.leave()
+    else if (chat.searching) chat.cancel()
+    onBack()
+  }
+
+  const connection = (
+    <ConnectionBanner status={signaling.status} onReconnect={() => void signaling.reconnect()} />
+  )
+
+  if (!inConversation) {
+    const connecting = signaling.status !== "ready"
+    return (
+      <div className="flex h-[100dvh] flex-col bg-sea text-white">
+        {connection}
+        <div className="flex items-center px-3 pt-3">
+          <button type="button" onClick={leaveAndGoHome} aria-label="Back to home" className="tap rounded-[14px] p-2.5">
+            <BackIcon />
+          </button>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <main className="flex flex-1 flex-col items-center px-6 pb-8 text-center">
+          <div className="mt-[14vh]">
+            <GreetingBubble still={!chat.searching} />
+          </div>
+          <h1 className="mt-11 font-display text-[40px] leading-none font-extrabold" aria-live="polite">
+            {chat.searching ? "Finding someone…" : connecting ? "Connecting…" : "Ready when you are"}
+          </h1>
+          <p className="mt-3.5 max-w-sm text-[17px] text-foam">
+            {chat.chatError ||
+              signaling.error ||
+              (chat.searching
+                ? "This usually takes a few seconds."
+                : "You'll be matched with one random person. Tap Next anytime to meet someone else.")}
+          </p>
+          <div className="mt-auto flex w-full max-w-sm flex-col gap-2.5 pt-10">
+            {chat.searching ? (
+              <button type="button" onClick={() => chat.cancel()} className="tap h-14 rounded-2xl text-[17px] font-semibold">
+                Cancel
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => chat.find()}
+                disabled={connecting}
+                className="tap h-[60px] rounded-[20px] bg-lemon text-lg font-bold text-ink"
+              >
+                Find someone
+              </button>
+            )}
+          </div>
+        </main>
+      </div>
+    )
+  }
+
+  const statusText = chat.peerLeft
+    ? "Left the chat"
+    : chat.connectFailed
+      ? "Couldn't connect"
+      : chat.transport === "none"
+        ? "Connecting…"
+        : chat.peerTyping
+          ? "Typing…"
+          : "Online"
+
+  return (
+    <div className="flex h-[100dvh] flex-col overflow-hidden bg-sea text-white">
+      {connection}
+      <header className="border-b border-white/12">
+        <div className="mx-auto flex max-w-2xl items-center gap-2.5 px-3 py-3">
+          <button type="button" onClick={leaveAndGoHome} aria-label="Leave chat" className="tap shrink-0 rounded-[14px] p-2.5">
+            <BackIcon />
+          </button>
+          <StrangerAvatar />
+          <div className="min-w-0 flex-1">
+            <h1 className="text-[17px] leading-tight font-bold">Stranger</h1>
+            <p className="text-[13px] text-foam" aria-live="polite">
+              {statusText}
+            </p>
+          </div>
           {chat.matched && (
             <button
               type="button"
-              disabled={reported}
-              onClick={() => {
-                chat.report("user")
-                setReported(true)
-              }}
-              className="bg-gray-700 px-3 py-2 rounded-full text-sm disabled:opacity-50"
-              title={reported ? "Reported" : "Report"}
-              aria-label={reported ? "Reported" : "Report this stranger"}
+              onClick={() => setReporting(true)}
+              aria-label="Report this person"
+              className="tap flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-sea-1"
             >
-              <Flag className="w-4 h-4" />
+              <FlagIcon />
             </button>
           )}
-          <div className="flex items-center whitespace-nowrap bg-gray-700 px-3 py-2 rounded-full text-sm" title="Includes you">
-            <Users className="w-5 h-5 mr-2 text-emerald-400" />
-            <span>{signaling.online} online</span>
-            <span className="ml-1 hidden sm:inline text-xs text-gray-400">incl. you</span>
-          </div>
         </div>
       </header>
-      <div className="bg-gray-800/50 p-3 text-center border-b border-gray-700 flex items-center justify-center gap-3">
-        <p className={`text-sm font-medium ${status.includes("Matched") ? "text-emerald-400" : "text-amber-400"}`}>
-          {status}
-        </p>
-        <span className="text-xs text-gray-400">{connectionLabel(signaling.status)}</span>
-        {(signaling.status === "closed" || signaling.status === "reconnecting") && (
-          <button
-            type="button"
-            onClick={() => void signaling.reconnect()}
-            className="text-xs bg-gray-700 px-2 py-1 rounded-full"
-          >
-            Reconnect
-          </button>
-        )}
-      </div>
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0">
-        {chat.messages.map((msg) =>
-          msg.sender === "system" ? (
-            <div key={msg.id} className="text-center text-xs text-gray-400 py-2">
-              {msg.text}
-            </div>
-          ) : (
-            <div key={msg.id} className={`flex ${msg.sender === "you" ? "justify-end" : "justify-start"}`}>
-              <div
-                className={`px-4 py-3 rounded-2xl break-words max-w-[85%] ${
-                  msg.sender === "you" ? "bg-emerald-600 text-white" : "bg-gray-700"
-                }`}
+
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className={`mx-auto flex max-w-2xl flex-col gap-2.5 px-3.5 py-[18px] ${chat.peerLeft ? "opacity-75" : ""}`}>
+          <p className="mx-auto mb-1 text-[13px] text-foam">You&apos;re chatting with a random stranger</p>
+          {chat.connectFailed && (
+            <p className="mx-auto max-w-xs text-center text-sm text-foam">
+              We couldn&apos;t connect you two. Tap Next to try someone else.
+            </p>
+          )}
+          {messages.map((msg) =>
+            msg.sender === "you" ? (
+              <p
+                key={msg.id}
+                className="max-w-[78%] self-end rounded-[20px_20px_6px_20px] bg-lemon px-[15px] py-[11px] text-base leading-snug break-words whitespace-pre-wrap text-ink"
               >
                 {msg.text}
-              </div>
+              </p>
+            ) : (
+              <p
+                key={msg.id}
+                className="max-w-[78%] self-start rounded-[20px_20px_20px_6px] bg-sea-2 px-[15px] py-[11px] text-base leading-snug break-words whitespace-pre-wrap"
+              >
+                {msg.text}
+              </p>
+            ),
+          )}
+          {chat.peerTyping && chat.matched && (
+            <div aria-label="Stranger is typing" className="flex gap-[5px] self-start rounded-[20px_20px_20px_6px] bg-sea-2 px-4 py-[13px]">
+              <span className="h-[7px] w-[7px] rounded-full bg-white" />
+              <span className="h-[7px] w-[7px] rounded-full bg-white/60" />
+              <span className="h-[7px] w-[7px] rounded-full bg-white/30" />
             </div>
-          ),
-        )}
-        {chat.peerTyping && <span className="text-gray-400 italic text-sm">Stranger is typing…</span>}
-        <div ref={messagesEndRef} />
+          )}
+          <div ref={messagesEndRef} />
+        </div>
       </div>
-      <form onSubmit={handleSend} className="bg-gray-800 p-3 border-t border-gray-700 flex items-center gap-2">
-        {!chat.matched && !chat.searching && (
-          <button
-            type="button"
-            onClick={() => chat.find()}
-            disabled={signaling.status !== "ready"}
-            className="shrink-0 bg-gray-700 hover:bg-gray-600 text-white px-4 py-3 rounded-full disabled:opacity-50 flex items-center space-x-2"
-          >
-            <span>Find</span>
-            <RefreshCw className="w-5 h-5" />
-          </button>
-        )}
-        {chat.searching && (
-          <button
-            type="button"
-            onClick={() => chat.cancel()}
-            className="shrink-0 bg-red-600 text-white px-4 py-3 rounded-full flex items-center space-x-2"
-          >
-            <span>Cancel</span>
-            <XCircle className="w-5 h-5" />
-          </button>
-        )}
-        {chat.matched && (
-          <button type="button" onClick={() => chat.leave()} aria-label="Leave chat" className="shrink-0 bg-red-600 text-white p-3 rounded-full">
-            <XCircle className="w-5 h-5" />
-          </button>
-        )}
-        <input
-          ref={inputRef}
-          type="text"
-          maxLength={maxLen}
-          value={inputValue}
-          onChange={(e) => {
-            setInputValue(e.target.value)
-            chat.sendTyping(true)
-            if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current)
-            typingTimeoutRef.current = setTimeout(() => chat.sendTyping(false), 1500)
+
+      {chat.peerLeft ? (
+        <div className="mx-auto w-full max-w-2xl px-3 pb-[max(26px,env(safe-area-inset-bottom))]">
+          <div className="rounded-[28px] bg-sea-1 px-5 pt-[22px] pb-5" role="status">
+            <h2 className="font-display text-[28px] leading-[1.05] font-extrabold">Stranger left the chat</h2>
+            <p className="mt-2 mb-[18px] text-[15px] text-foam">That&apos;s how it goes. Someone new is a tap away.</p>
+            <div className="flex flex-col gap-2.5 sm:flex-row">
+              <button type="button" onClick={() => chat.find()} className="tap h-[60px] rounded-[20px] bg-lemon sm:flex-1 text-lg font-bold text-ink">
+                Find someone new
+              </button>
+              <button
+                type="button"
+                onClick={onBack}
+                className="tap h-14 rounded-[20px] text-[17px] sm:flex-1 font-semibold shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.18)] sm:h-[60px]"
+              >
+                Back to home
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <form onSubmit={handleSend} className="border-t border-white/12">
+          <div className="mx-auto flex max-w-2xl items-center gap-2 px-3 pt-2.5 pb-[max(14px,env(safe-area-inset-bottom))]">
+            <button type="button" onClick={() => chat.next()} className="tap h-[52px] shrink-0 rounded-[18px] bg-white px-[18px] text-base font-bold text-ink">
+              Next
+            </button>
+            <label className="flex h-[52px] min-w-0 flex-1 items-center rounded-[18px] bg-sea-1 px-4 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-lemon">
+              <span className="sr-only">Message</span>
+              <input
+                ref={inputRef}
+                type="text"
+                enterKeyHint="send"
+                autoComplete="off"
+                maxLength={maxLen}
+                value={inputValue}
+                onChange={(e) => {
+                  setInputValue(e.target.value)
+                  chat.sendTyping(true)
+                  if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current)
+                  typingTimeoutRef.current = setTimeout(() => chat.sendTyping(false), 1500)
+                }}
+                placeholder={ready ? "Message" : "Connecting…"}
+                disabled={!ready}
+                className="w-full min-w-0 bg-transparent text-base text-white outline-none placeholder:text-mist focus-visible:outline-none disabled:cursor-not-allowed"
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={!ready || !inputValue.trim()}
+              aria-label="Send message"
+              className="tap flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[18px] bg-lemon text-ink"
+            >
+              <SendIcon />
+            </button>
+          </div>
+        </form>
+      )}
+
+      {reporting && (
+        <ReportSheet
+          onCancel={() => setReporting(false)}
+          onReport={(reason) => {
+            chat.report(reason)
+            setReporting(false)
+            chat.next()
           }}
-          placeholder={placeholder}
-          disabled={!chat.matched || chat.transport === "none"}
-          className="flex-1 min-w-0 bg-gray-700 rounded-full px-4 py-3 focus:outline-none"
         />
-        <button
-          type="submit"
-          disabled={!chat.matched || !inputValue.trim() || chat.transport === "none"}
-          aria-label="Send message"
-          className="shrink-0 bg-emerald-600 text-white p-3 rounded-full disabled:opacity-50"
-        >
-          <Send className="w-5 h-5" />
-        </button>
-      </form>
+      )}
     </div>
   )
 }

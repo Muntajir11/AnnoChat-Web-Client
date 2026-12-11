@@ -1,47 +1,52 @@
-import type { Metadata } from "next";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import type { Metadata, Viewport } from "next";
+import Script from "next/script";
+import "@fontsource/baloo-2/800.css";
+import "@fontsource-variable/onest/wght.css";
+import { config } from "./lib/config";
 import "./globals.css";
 
+const description = "Talk to a random stranger by text or video. No account, no chat history.";
+
 export const metadata: Metadata = {
-  title: "AnnoChat",
-  description: "Chat with strangers!!",
-  icons: {
-    icon: "/logo.ico",
+  metadataBase: new URL(config.siteUrl),
+  title: { default: "AnnoChat: anonymous chat with strangers", template: "%s · AnnoChat" },
+  description,
+  icons: { icon: "/logo.ico", apple: "/logo.png" },
+  openGraph: {
+    type: "website",
+    siteName: "AnnoChat",
+    title: "AnnoChat: anonymous chat with strangers",
+    description,
+    images: [{ url: "/logo.png", width: 512, height: 512, alt: "AnnoChat" }],
   },
+  twitter: { card: "summary", title: "AnnoChat", description },
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "AnnoChat" },
+  other: { "mobile-web-app-capable": "yes" },
 };
 
-const analyticsOn = process.env.NEXT_PUBLIC_ENABLE_ANALYTICS === "true";
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0b4f5c",
+};
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+const GA_ID = "G-CJ7DWMJE2H";
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-        <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        {analyticsOn && (
+    <html lang="en" className="bg-sea">
+      <body className="bg-sea font-sans text-white antialiased">
+        {children}
+        {config.enableAnalytics && (
           <>
-            <script async src="https://www.googletagmanager.com/gtag/js?id=G-CJ7DWMJE2H" />
-            <script
-              dangerouslySetInnerHTML={{
-                __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'G-CJ7DWMJE2H');
-            `,
-              }}
-            />
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+            <Script id="ga-init" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');`}
+            </Script>
           </>
         )}
-      </head>
-      <body className={`${GeistSans.variable} ${GeistMono.variable} antialiased`}>{children}</body>
+      </body>
     </html>
   );
 }

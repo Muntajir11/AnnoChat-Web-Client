@@ -60,7 +60,7 @@ describe('usePeerChat fallback state machine', () => {
   it('emits exactly one p2p-failed when the channel never opens', () => {
     vi.useFakeTimers();
     const send = vi.fn();
-    let opened = false;
+    const opened = false;
     const timer = armP2pFallback(() => send('p2p-failed'), () => opened);
     vi.advanceTimersByTime(P2P_FALLBACK_MS - 100);
     expect(send).not.toHaveBeenCalled();

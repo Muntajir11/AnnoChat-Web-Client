@@ -24,14 +24,12 @@ test('forced relay still delivers', async ({ browser }) => {
   const pageB = await b.newPage();
   await pageA.goto('/');
   await pageB.goto('/');
-  await pageA.getByText('Start Text Chat').click();
-  await pageB.getByText('Start Text Chat').click();
-  await pageA.getByRole('button', { name: /Find/ }).click();
-  await pageB.getByRole('button', { name: /Find/ }).click();
-  await expect(pageA.getByText(/Matched/)).toBeVisible({ timeout: 15000 });
+  await pageA.getByRole('link', { name: 'Start text chat' }).click();
+  await pageB.getByRole('link', { name: 'Start text chat' }).click();
+  await expect(pageA.getByText('Online', { exact: true })).toBeVisible({ timeout: 15000 });
   await pageA.waitForTimeout(9000);
-  await expect(pageA.getByPlaceholder('Type a message')).toBeEnabled({ timeout: 5000 });
-  await pageA.getByPlaceholder('Type a message').fill('relay-hi');
+  await expect(pageA.getByPlaceholder('Message', { exact: true })).toBeEnabled({ timeout: 5000 });
+  await pageA.getByPlaceholder('Message', { exact: true }).fill('relay-hi');
   await pageA.keyboard.press('Enter');
   await expect(pageB.getByText('relay-hi')).toBeVisible({ timeout: 15000 });
   if (process.env.STATS_TOKEN) {

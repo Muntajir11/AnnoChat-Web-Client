@@ -8,19 +8,19 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="min-h-screen bg-black text-white">
+    <main className="min-h-screen bg-sea text-white">
       <article className="mx-auto max-w-2xl px-6 py-16">
-        <p className="text-sm text-neutral-400">
+        <p className="text-sm text-foam">
           <Link href="/" className="underline">
             AnnoChat
           </Link>
         </p>
-        <h1 className="mt-6 text-3xl font-semibold">Privacy policy</h1>
-        <p className="mt-2 text-sm text-neutral-400">23 November 2026</p>
+        <h1 className="mt-6 font-display text-5xl leading-none font-extrabold">Privacy policy</h1>
+        <p className="mt-2 text-sm text-foam">23 November 2026</p>
 
-        <div className="mt-8 space-y-8 text-neutral-200 leading-relaxed">
+        <div className="mt-8 space-y-8 text-white/90 leading-relaxed">
           <section>
-            <h2 className="text-xl font-medium text-white">Who runs this</h2>
+            <h2 className="text-xl font-bold text-white">Who runs this</h2>
             <p className="mt-2">
               AnnoChat at annnochat.me, and the YouTube Factory app that asks for access to a YouTube channel, are
               operated by the same person. Questions go to{" "}
@@ -32,7 +32,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-medium text-white">AnnoChat</h2>
+            <h2 className="text-xl font-bold text-white">AnnoChat</h2>
             <p className="mt-2">
               AnnoChat matches you with another person for a text or video conversation. You do not create an account.
               Do not send your name, phone number, or other identity in a chat. Messages and video are used only to
@@ -45,7 +45,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-medium text-white">YouTube Factory</h2>
+            <h2 className="text-xl font-bold text-white">YouTube Factory</h2>
             <p className="mt-2">
               YouTube Factory is a private tool for the channel owner. When you connect a YouTube channel, Google
               shares that channel’s upload permission and analytics with the app. The app uses them to upload videos,
@@ -58,7 +58,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-medium text-white">Contact</h2>
+            <h2 className="text-xl font-bold text-white">Contact</h2>
             <p className="mt-2">
               Email{" "}
               <a className="underline" href="mailto:support@annnochat.me">
