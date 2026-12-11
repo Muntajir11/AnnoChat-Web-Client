@@ -1,36 +1,150 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+/* Ocean + lemon. Names describe the role, not the hue. */
+@theme {
+  --font-sans: "Onest Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Baloo 2", "Onest Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-sea: #0b4f5c;
+  --color-sea-deep: #073c46;
+  --color-sea-1: #14606e;
+  --color-sea-2: #1d7180;
+  --color-ink: #083a44;
+  --color-lemon: #ffe45c;
+  --color-foam: #c2eef2;
+  --color-mist: #93c3cb;
+  --color-card-text: #2f5560;
+  --color-card-muted: #4a6a72;
+  --color-rule: #e0eef0;
+  --color-live: #1f9d55;
 }
 
 html {
   color-scheme: dark;
+  background: var(--color-sea);
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
   scroll-behavior: smooth;
 }
 
+/* Pressable things: a small press-in, and a clear keyboard ring. */
+.tap {
+  cursor: pointer;
+  transition:
+    transform 0.15s ease-out,
+    filter 0.15s ease-out;
+}
+.tap:hover {
+  filter: brightness(1.07);
+}
+.tap:active {
+  transform: scale(0.97);
+}
+.tap:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  filter: none;
+  transform: none;
+}
+:focus-visible {
+  outline: 3px solid var(--color-lemon);
+  outline-offset: 3px;
+}
+
+/* Home page: greetings in many languages behind the hero card. A few light up in turn. */
+.greetings span {
+  display: inline-block;
+  margin: 6px 18px;
+  color: rgb(255 255 255 / 0.1);
+}
+.greetings .lit {
+  animation: lit 6s ease-in-out infinite;
+}
+.greetings .lit:nth-of-type(3) {
+  animation-delay: 1.5s;
+}
+.greetings .lit:nth-of-type(4) {
+  animation-delay: 3s;
+}
+.greetings .lit:nth-of-type(10) {
+  animation-delay: 4.5s;
+}
+@keyframes lit {
+  0%,
+  70%,
+  100% {
+    color: rgb(255 255 255 / 0.1);
+  }
+  20%,
+  45% {
+    color: #fff;
+  }
+}
+
+/* "Finding someone": one greeting at a time inside the lemon bubble. */
+.cycle > span {
+  opacity: 0;
+  animation: cycle 6s infinite;
+}
+.cycle > span:nth-child(2) {
+  animation-delay: 1s;
+}
+.cycle > span:nth-child(3) {
+  animation-delay: 2s;
+}
+.cycle > span:nth-child(4) {
+  animation-delay: 3s;
+}
+.cycle > span:nth-child(5) {
+  animation-delay: 4s;
+}
+.cycle > span:nth-child(6) {
+  animation-delay: 5s;
+}
+@keyframes cycle {
+  0%,
+  2% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  6%,
+  14% {
+    opacity: 1;
+    transform: none;
+  }
+  18%,
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+  .greetings .lit,
+  .cycle > span {
+    animation: none;
+  }
+  .cycle > span:first-child {
+    opacity: 1;
+  }
+  .tap {
+    transition: none;
+  }
+  .tap:active {
+    transform: none;
+  }
 }
 
-/* No double-tap zoom delay on phones; larger tap targets. */
 @media (max-width: 768px) {
   * {
     touch-action: manipulation;
   }
-
-  button {
-    min-height: 44px;
-    min-width: 44px;
-  }
 }
 
 video {
-  background: #000;
+  background: var(--color-sea-deep);
 }

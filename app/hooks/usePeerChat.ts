@@ -6,6 +6,7 @@ import { iceServers } from '../lib/config';
 import { armP2pFallback } from '../lib/fallback';
 import {
   CONNECT_WATCHDOG_MS,
+  FIND_COOLDOWN_MS,
   TYPING_THROTTLE_MS,
   effectsForError,
   type ClientToServer,
@@ -37,6 +38,10 @@ export function usePeerChat({
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [peerTyping, setPeerTyping] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
+  const [peerLeft, setPeerLeft] = useState(false);
+  // The server refuses a new search within FIND_COOLDOWN_MS of the last one, so Next waits out the rest.
+  const lastFindAt = useRef(0);
+  const findTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const peerRef = useRef<PeerHandle | null>(null);
   const fallbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const opened = useRef(false);
@@ -139,6 +144,7 @@ export function usePeerChat({
           setRoomId(msg.d.roomId);
           setRole(msg.d.role);
           setMessages([]);
+          setPeerLeft(false);
           setPeerTyping(false);
           setTransport('none');
           startPeer(msg.d.role === 'caller');
@@ -164,12 +170,22 @@ export function usePeerChat({
           setConnectFailed(false);
           clearPeer();
           setTransport('none');
+          setPeerLeft(true);
           setMessages((m) => [
             ...m,
             { id: nextMsgId('sys'), text: 'Stranger disconnected', sender: 'system' },
           ]);
           break;
         case 'error': {
+          if (msg.d.code === 'COOLDOWN' && !findTimer.current) {
+            // Still searching as far as the user is concerned: try again once the cooldown is over.
+            findTimer.current = setTimeout(() => {
+              findTimer.current = null;
+              lastFindAt.current = Date.now();
+              sendRef.current({ t: 'find', d: { mode } });
+            }, 600);
+            break;
+          }
           setChatError(msg.d.message);
           const next = effectsForError(msg.d.code);
           if (next.searching === false) setSearching(false);
@@ -185,7 +201,7 @@ export function usePeerChat({
           break;
       }
     });
-  }, [onFrame, startPeer, clearPeer, requestP2pFailed]);
+  }, [onFrame, startPeer, clearPeer, requestP2pFailed, mode]);
 
   const sendMessage = useCallback(
     (text: string) => {
@@ -226,8 +242,25 @@ export function usePeerChat({
   const find = useCallback(() => {
     setSearching(true);
     setChatError(null);
-    emit({ t: 'find', d: { mode } });
+    setPeerLeft(false);
+    if (findTimer.current) clearTimeout(findTimer.current);
+    // A small margin, because the server starts its clock when the request arrives.
+    const wait = lastFindAt.current + FIND_COOLDOWN_MS + 250 - Date.now();
+    const go = () => {
+      findTimer.current = null;
+      lastFindAt.current = Date.now();
+      emit({ t: 'find', d: { mode } });
+    };
+    if (wait > 0) findTimer.current = setTimeout(go, wait);
+    else go();
   }, [emit, mode]);
+
+  useEffect(
+    () => () => {
+      if (findTimer.current) clearTimeout(findTimer.current);
+    },
+    [],
+  );
 
   const leave = useCallback(() => {
     emit({ t: 'leave', d: {} });
@@ -236,9 +269,16 @@ export function usePeerChat({
     setRoomId(null);
     setPeerTyping(false);
     setConnectFailed(false);
+    setPeerLeft(false);
     clearPeer();
     setTransport('none');
   }, [emit, clearPeer]);
+
+  /** Leave this person and start looking for the next one. */
+  const next = useCallback(() => {
+    leave();
+    find();
+  }, [leave, find]);
 
   const report = useCallback((reason: string) => emit({ t: 'report', d: { reason } }), [emit]);
 
@@ -260,15 +300,22 @@ export function usePeerChat({
     messages,
     peerTyping,
     chatError,
+    peerLeft,
     sendMessage,
     sendTyping,
     find,
     leave,
+    next,
     report,
     attachStream,
     replaceTrack,
     cancel: () => {
-      emit({ t: 'cancel', d: {} });
+      if (findTimer.current) {
+        clearTimeout(findTimer.current);
+        findTimer.current = null;
+      } else {
+        emit({ t: 'cancel', d: {} });
+      }
       setSearching(false);
     },
   };

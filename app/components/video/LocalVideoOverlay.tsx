@@ -1,15 +1,38 @@
 "use client"
 
-import { useRef, useState, type PointerEvent } from "react"
+import { useEffect, useRef, useState, type PointerEvent } from "react"
 
-export function LocalVideoOverlay({
-  videoRef,
-  visible,
+/** A video element bound to a stream. Your own camera is mirrored, like a mirror. */
+export function StreamVideo({
+  stream,
+  mirrored = false,
+  muted = false,
+  className = "",
 }: {
-  videoRef: React.RefObject<HTMLVideoElement | null>
-  visible: boolean
+  stream: MediaStream | null
+  mirrored?: boolean
+  muted?: boolean
+  className?: string
 }) {
-  const [pos, setPos] = useState({ x: 16, y: 16 })
+  const ref = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    if (ref.current) ref.current.srcObject = stream
+  }, [stream])
+  return (
+    <video
+      ref={ref}
+      autoPlay
+      playsInline
+      muted={muted}
+      className={`object-cover ${className}`}
+      style={mirrored ? { transform: "scaleX(-1)" } : undefined}
+    />
+  )
+}
+
+/** Your camera in a small, draggable window over the stranger's video. */
+export function LocalVideoOverlay({ stream }: { stream: MediaStream | null }) {
+  const [pos, setPos] = useState({ x: 14, y: 124 })
   const drag = useRef<{ x: number; y: number; px: number; py: number } | null>(null)
 
   function onPointerDown(e: PointerEvent<HTMLDivElement>) {
@@ -20,25 +43,21 @@ export function LocalVideoOverlay({
   function onPointerMove(e: PointerEvent<HTMLDivElement>) {
     if (!drag.current) return
     setPos({
-      x: drag.current.x + (drag.current.px - e.clientX),
-      y: drag.current.y + (e.clientY - drag.current.py),
+      x: Math.max(0, drag.current.x + (drag.current.px - e.clientX)),
+      y: Math.max(0, drag.current.y + (drag.current.py - e.clientY)),
     })
   }
 
-  function onPointerUp() {
-    drag.current = null
-  }
-
-  if (!visible) return null
+  if (!stream) return null
   return (
     <div
-      className="absolute z-20 w-28 h-40 rounded-2xl overflow-hidden border border-slate-600 cursor-move"
-      style={{ right: pos.x, top: pos.y }}
+      className="absolute z-20 h-[150px] w-[108px] cursor-move touch-none overflow-hidden rounded-[20px] shadow-[0_0_0_3px_var(--color-lemon)] sm:h-[200px] sm:w-[150px]"
+      style={{ right: pos.x, bottom: pos.y }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
+      onPointerUp={() => (drag.current = null)}
     >
-      <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" style={{ transform: "scaleX(-1)" }} />
+      <StreamVideo stream={stream} mirrored muted className="h-full w-full" />
     </div>
   )
 }

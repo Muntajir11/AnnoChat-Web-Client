@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import "@fontsource/baloo-2/800.css";
+import "@fontsource-variable/onest/wght.css";
 import { config } from "./lib/config";
 import "./globals.css";
 
@@ -28,15 +28,15 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0a0a0a",
+  themeColor: "#0b4f5c",
 };
 
 const GA_ID = "G-CJ7DWMJE2H";
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="bg-neutral-950">
-      <body className={`${GeistSans.variable} ${GeistMono.variable} font-sans antialiased`}>
+    <html lang="en" className="bg-sea">
+      <body className="bg-sea font-sans text-white antialiased">
         {children}
         {config.enableAnalytics && (
           <>
