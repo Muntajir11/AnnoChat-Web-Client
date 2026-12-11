@@ -3,6 +3,8 @@ export const MAX_INPUT_CHARS = 4096;
 export const P2P_FALLBACK_MS = 8000;
 export const CONNECT_WATCHDOG_MS = 12_000;
 export const TYPING_THROTTLE_MS = 1000;
+/** Matches the server: a new search is refused within this long of the last one. */
+export const FIND_COOLDOWN_MS = 2000;
 
 export type ClientToServer =
   | { t: 'find'; d: { mode: 'text' | 'video' } }

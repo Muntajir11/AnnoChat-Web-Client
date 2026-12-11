@@ -8,13 +8,11 @@ test('two tabs match and exchange a P2P message', async ({ browser }) => {
   const pageB = await b.newPage();
   await pageA.goto('/');
   await pageB.goto('/');
-  await pageA.getByRole('link', { name: 'Text chat' }).click();
-  await pageB.getByRole('link', { name: 'Text chat' }).click();
-  await pageA.getByRole('button', { name: /Find/ }).click();
-  await pageB.getByRole('button', { name: /Find/ }).click();
-  await expect(pageA.getByText(/Matched/)).toBeVisible({ timeout: 15000 });
-  await expect(pageA.getByPlaceholder('Type a message')).toBeEnabled({ timeout: 15000 });
-  await pageA.getByPlaceholder('Type a message').fill('hello');
+  await pageA.getByRole('link', { name: 'Start text chat' }).click();
+  await pageB.getByRole('link', { name: 'Start text chat' }).click();
+  await expect(pageA.getByText('Online', { exact: true })).toBeVisible({ timeout: 15000 });
+  await expect(pageA.getByPlaceholder('Message', { exact: true })).toBeEnabled({ timeout: 15000 });
+  await pageA.getByPlaceholder('Message', { exact: true }).fill('hello');
   await pageA.keyboard.press('Enter');
   await expect(pageB.getByText('hello', { exact: true })).toBeVisible({ timeout: 10000 });
   if (process.env.STATS_TOKEN) {

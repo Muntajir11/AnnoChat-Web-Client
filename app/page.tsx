@@ -1,189 +1,199 @@
-import Image from "next/image"
 import Link from "next/link"
-import { MessageSquare, Video, Shield, Zap, Download } from "lucide-react"
+import { HomeLink } from "./components/brand"
 import OnlineBadge from "./components/online-badge"
 
 const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.annochat"
 
-const steps = [
+// Ways to say hello, with a size for each so the wall feels hand-set rather than gridded.
+const GREETINGS: [string, number][] = [
+  ["hi", 64], ["hola", 40], ["नमस्ते", 52], ["bonjour", 34], ["مرحبا", 46], ["こんにちは", 30], ["hey", 58], ["ciao", 38],
+  ["olá", 44], ["안녕", 32], ["привет", 50], ["salaam", 36], ["hallo", 42], ["merhaba", 60], ["yo", 30], ["sawubona", 40],
+  ["你好", 48], ["salut", 34], ["hej", 56], ["kumusta", 36], ["jambo", 44], ["வணக்கம்", 38], ["halo", 50], ["sup", 32],
+  ["ahoj", 46], ["ola", 40], ["heyy", 54], ["namaskar", 36], ["hello", 62], ["szia", 34], ["γεια", 42], ["shalom", 48],
+]
+const LIT = new Set(["hi", "नमस्ते", "hola", "안녕"])
+
+const STEPS = [
+  { title: "Choose text or video", body: "No sign-up and no name. Just pick how you want to talk." },
+  { title: "Get matched", body: "We connect you with a random person who's online right now, usually within seconds." },
   {
-    icon: Zap,
-    title: "Press Find",
-    body: "You're matched with a random person, usually within seconds.",
-  },
-  {
-    icon: MessageSquare,
-    title: "Talk by text or video",
-    body: "Messages go straight between your browsers when possible, and through our server only as a fallback.",
-  },
-  {
-    icon: Shield,
-    title: "Stay anonymous",
-    body: "No account, no profile, no chat history. Leave whenever you like and find someone new.",
+    title: "Say hi, or tap Next",
+    body: "Enjoying it? Keep talking. Not your vibe? Tap Next to meet someone else. Chats are never saved.",
   },
 ]
 
-const rules = [
-  "Be respectful.",
-  "Don't share personal information: yours or anyone else's.",
-  "No harassment, hate speech or bullying.",
-  "No explicit or sexual content.",
-  "No spam or flooding the chat.",
-  "You must be 18 or older.",
+const RULES = [
+  "You must be 18 or older",
+  "Be kind",
+  "Keep personal info private",
+  "No harassment or hate",
+  "No sexual content",
+  "No spam or ads",
 ]
+
+function ChatIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
+    </svg>
+  )
+}
+
+function VideoIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="2" y="6" width="14" height="12" rx="3" />
+      <path d="M16 10l6-3v10l-6-3" />
+    </svg>
+  )
+}
 
 export default function HomePage() {
+  const wall = GREETINGS.map(([g, size]) => (
+    <span key={g} className={LIT.has(g) ? "lit" : undefined} style={{ fontSize: size }}>
+      {g}
+    </span>
+  ))
+
   return (
-    <div className="min-h-[100dvh] bg-neutral-950 text-neutral-100">
-      <header className="sticky top-0 z-10 border-b border-white/10 bg-neutral-950/85 backdrop-blur">
-        <nav className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3">
-          <Link href="/" className="flex items-center gap-2 font-semibold">
-            <Image src="/logo.png" alt="" width={28} height={28} className="rounded-md" priority />
-            AnnoChat
-          </Link>
-          <div className="flex items-center gap-2 text-sm">
-            <a
-              href={PLAY_STORE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden rounded-full px-3 py-2 text-neutral-300 hover:text-white sm:inline-block"
-            >
-              Android app
-            </a>
-            <Link href="/chat" className="rounded-full bg-white px-4 py-2 font-medium text-neutral-950 hover:bg-neutral-200">
-              Start chatting
-            </Link>
-          </div>
+    <div className="min-h-[100dvh] bg-sea text-white">
+      <header className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-3 px-5 py-5 sm:px-7">
+        <HomeLink />
+        <nav className="ml-auto flex gap-1 font-semibold">
+          <a href="#rules" className="tap rounded-xl px-3.5 py-2.5">
+            Rules
+          </a>
+          <a href="#android" className="tap hidden rounded-xl px-3.5 py-2.5 sm:block">
+            Android app
+          </a>
         </nav>
       </header>
 
       <main>
-        <section className="mx-auto grid max-w-5xl items-center gap-12 px-5 pb-16 pt-14 md:grid-cols-[1.15fr_1fr] md:pt-24">
-          <div>
-            <OnlineBadge />
-            <h1 className="mt-5 text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
-              Talk to a stranger.
-              <br />
-              <span className="text-neutral-400">No account, no history.</span>
-            </h1>
-            <p className="mt-5 max-w-md text-lg leading-relaxed text-neutral-300">
-              AnnoChat pairs you with a random person for a text or video chat. Say hi, or skip to the next one.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/chat"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3.5 font-medium text-neutral-950 hover:bg-emerald-400"
-              >
-                <MessageSquare className="h-5 w-5" aria-hidden /> Text chat
-              </Link>
-              <Link
-                href="/video"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-6 py-3.5 font-medium hover:bg-white/5"
-              >
-                <Video className="h-5 w-5" aria-hidden /> Video chat
-              </Link>
-            </div>
-            <p className="mt-4 text-sm text-neutral-500">
-              18+ only. By chatting you agree to the{" "}
-              <a href="#rules" className="underline underline-offset-2 hover:text-neutral-300">
-                rules
-              </a>
-              .
-            </p>
+        <section className="relative overflow-hidden pt-4 pb-20 sm:pb-24">
+          <div
+            aria-hidden
+            className="greetings absolute inset-0 flex flex-wrap content-start justify-center py-2 text-center font-display leading-none font-extrabold select-none"
+          >
+            {wall}
+            {wall}
           </div>
-
-          <div aria-hidden className="mx-auto w-full max-w-sm rounded-2xl border border-white/10 bg-neutral-900 p-4">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3 text-sm">
-              <span className="font-medium text-emerald-400">Matched</span>
-              <span className="text-neutral-500">Stranger is typing…</span>
-            </div>
-            <div className="space-y-3 py-4 text-[15px]">
-              <p className="w-fit max-w-[80%] rounded-2xl rounded-bl-md bg-neutral-800 px-4 py-2.5">hey! where are you from?</p>
-              <p className="ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-md bg-emerald-600 px-4 py-2.5 text-white">
-                guess 👀
+          <div className="relative mx-auto mt-6 max-w-[620px] px-4 sm:mt-14 sm:px-5">
+            <div className="rounded-[32px_32px_32px_10px] bg-white px-6 pt-8 pb-7 text-ink shadow-[0_24px_48px_-24px_rgba(7,48,56,0.5)] sm:rounded-[40px_40px_40px_12px] sm:px-10 sm:pt-10 sm:pb-9">
+              <h1 className="font-display text-[clamp(44px,11vw,76px)] leading-[0.95] font-extrabold tracking-[-0.01em]">
+                Say hi to a stranger.
+              </h1>
+              <p className="mt-4 max-w-[34ch] text-lg leading-normal text-card-text sm:text-[19px]">
+                Free, anonymous text and video chat with random people. No sign-up, no names. You&apos;re talking to
+                someone new in seconds.
               </p>
-              <p className="w-fit max-w-[80%] rounded-2xl rounded-bl-md bg-neutral-800 px-4 py-2.5">
-                somewhere it&apos;s 3am, judging by that reply
+              <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
+                <Link
+                  href="/chat"
+                  className="tap inline-flex h-[58px] items-center justify-center gap-2.5 rounded-[18px] bg-lemon px-6 text-lg font-bold text-ink"
+                >
+                  <ChatIcon />
+                  Start text chat
+                </Link>
+                <Link
+                  href="/video"
+                  className="tap inline-flex h-[58px] items-center justify-center gap-2.5 rounded-[18px] bg-ink px-6 text-lg font-bold text-white"
+                >
+                  <VideoIcon />
+                  Start video chat
+                </Link>
+              </div>
+              <p className="mt-[18px] flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-card-muted">
+                <OnlineBadge />
+                <span>
+                  18+ only. By chatting you agree to the{" "}
+                  <a href="#rules" className="text-ink underline underline-offset-2">
+                    rules
+                  </a>
+                  .
+                </span>
               </p>
             </div>
-            <div className="rounded-full bg-neutral-800 px-4 py-2.5 text-sm text-neutral-500">Type a message…</div>
           </div>
         </section>
 
-        <section className="border-t border-white/10">
-          <div className="mx-auto max-w-5xl px-5 py-16">
-            <h2 className="text-2xl font-semibold tracking-tight">How it works</h2>
-            <ol className="mt-8 grid gap-8 sm:grid-cols-3">
-              {steps.map(({ icon: Icon, title, body }) => (
-                <li key={title}>
-                  <Icon className="h-6 w-6 text-emerald-400" aria-hidden />
-                  <h3 className="mt-3 font-medium">{title}</h3>
-                  <p className="mt-1.5 leading-relaxed text-neutral-400">{body}</p>
+        <section className="bg-sea-deep">
+          <div className="mx-auto max-w-[1240px] px-5 py-20 sm:px-7 sm:py-[88px]">
+            <h2 className="font-display text-[40px] leading-none font-extrabold sm:text-[52px]">How it works</h2>
+            <ol className="mt-10 grid gap-10 sm:grid-cols-3">
+              {STEPS.map((s, i) => (
+                <li key={s.title}>
+                  <p className="font-display text-[44px] leading-none font-extrabold text-lemon" aria-hidden>
+                    {i + 1}
+                  </p>
+                  <h3 className="mt-3 text-[21px] font-bold">{s.title}</h3>
+                  <p className="mt-2 text-[17px] leading-relaxed text-foam">{s.body}</p>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        <section id="rules" className="scroll-mt-20 border-t border-white/10">
-          <div className="mx-auto grid max-w-5xl gap-8 px-5 py-16 md:grid-cols-2">
-            <div>
-              <h2 className="text-2xl font-semibold tracking-tight">The rules</h2>
-              <p className="mt-3 leading-relaxed text-neutral-400">
-                Keep it decent. If someone breaks these, use the flag button in the chat to report them, then leave.
+        <section id="rules" className="scroll-mt-4 bg-white text-ink">
+          <div className="mx-auto flex max-w-[1240px] flex-wrap gap-12 px-5 py-20 sm:px-7 sm:py-[88px]">
+            <div className="flex-[1_1_300px]">
+              <h2 className="font-display text-[40px] leading-none font-extrabold sm:text-[52px]">House rules</h2>
+              <p className="mt-4 max-w-[32ch] text-lg leading-relaxed text-card-text">
+                Keep it friendly. If someone breaks these, tap the flag to report them. The chat ends right away.
               </p>
             </div>
-            <ul className="space-y-3">
-              {rules.map((rule) => (
-                <li key={rule} className="flex gap-3 text-neutral-200">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" aria-hidden />
-                  {rule}
+            <ul className="grid flex-[1_1_460px] gap-x-8 sm:grid-cols-2">
+              {RULES.map((r) => (
+                <li key={r} className="border-b-2 border-rule py-4 text-lg font-semibold">
+                  {r}
                 </li>
               ))}
             </ul>
           </div>
         </section>
 
-        <section className="border-t border-white/10">
-          <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-6 px-5 py-14 sm:flex-row sm:items-center">
+        <section id="android" className="scroll-mt-4">
+          <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-7 px-5 py-20 sm:px-7">
             <div>
-              <h2 className="text-2xl font-semibold tracking-tight">On Android?</h2>
-              <p className="mt-2 text-neutral-400">The app has the same chat, plus notifications when you get matched.</p>
+              <h2 className="font-display text-4xl leading-none font-extrabold sm:text-[44px]">Say hi from your phone</h2>
+              <p className="mt-2.5 text-lg text-foam">
+                The Android app has the same chats, plus a notification when you&apos;re matched.
+              </p>
             </div>
             <a
               href={PLAY_STORE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-5 py-3 font-medium hover:bg-white/5"
+              className="tap inline-flex h-14 items-center rounded-[18px] bg-lemon px-6 text-[17px] font-bold text-ink"
             >
-              <Download className="h-5 w-5" aria-hidden /> Get it on Google Play
+              Get it on Google Play
             </a>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-white/10">
-        <div className="mx-auto flex max-w-5xl flex-col gap-4 px-5 py-8 text-sm text-neutral-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} AnnoChat</p>
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/privacy" className="hover:text-neutral-300">
+      <footer className="border-t-2 border-white/15 text-foam">
+        <div className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-4 px-5 py-6 text-[15px] font-medium sm:px-7">
+          <span>© {new Date().getFullYear()} AnnoChat</span>
+          <span className="flex flex-wrap gap-5">
+            <Link href="/privacy" className="hover:text-white">
               Privacy
             </Link>
-            <a href="mailto:support@annnochat.me" className="hover:text-neutral-300">
+            <a href="mailto:support@annnochat.me" className="hover:text-white">
               Contact
             </a>
-            <a href="https://x.com/MuntajirGazi" target="_blank" rel="noopener noreferrer" className="hover:text-neutral-300">
+            <a href="https://x.com/MuntajirGazi" target="_blank" rel="noopener noreferrer" className="hover:text-white">
               X
             </a>
             <a
               href="https://www.linkedin.com/in/munta-jir-30737a230/"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-neutral-300"
+              className="hover:text-white"
             >
               LinkedIn
             </a>
-          </div>
+          </span>
         </div>
       </footer>
     </div>
