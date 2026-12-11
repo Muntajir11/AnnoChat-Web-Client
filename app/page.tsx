@@ -157,7 +157,7 @@ export default function HomePage() {
             <div>
               <h2 className="font-display text-4xl leading-none font-extrabold sm:text-[44px]">Say hi from your phone</h2>
               <p className="mt-2.5 text-lg text-foam">
-                The Android app has the same chats, plus a notification when you&apos;re matched.
+                The Android app has the same chats, made for your phone.
               </p>
             </div>
             <a
