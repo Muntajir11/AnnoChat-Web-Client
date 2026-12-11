@@ -15,7 +15,7 @@ describe('fallback timer', () => {
   it('emits p2p-failed once after timeout if channel never opens', () => {
     vi.useFakeTimers();
     const send = vi.fn();
-    let opened = false;
+    const opened = false;
     const timer = setTimeout(() => {
       if (!opened) send('p2p-failed');
     }, P2P_FALLBACK_MS);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPeer, type PeerHandle } from '../lib/peer';
 import { iceServers } from '../lib/config';
 import { armP2pFallback } from '../lib/fallback';
@@ -42,13 +42,16 @@ export function usePeerChat({
   const opened = useRef(false);
   const p2pFailedSent = useRef(false);
   const transportRef = useRef(transport);
-  transportRef.current = transport;
   const sendRef = useRef(send);
-  sendRef.current = send;
   const streamRef = useRef(localStream);
-  streamRef.current = localStream;
   const remoteCb = useRef(onRemoteStream);
-  remoteCb.current = onRemoteStream;
+  // Keep the latest values for callbacks fired outside React (WebRTC, timers).
+  useLayoutEffect(() => {
+    transportRef.current = transport;
+    sendRef.current = send;
+    streamRef.current = localStream;
+    remoteCb.current = onRemoteStream;
+  });
   const lastTypingAt = useRef(0);
   const lastTypingState = useRef(false);
 
@@ -95,7 +98,8 @@ export function usePeerChat({
       });
       if (streamRef.current) peer.addStream(streamRef.current);
       peerRef.current = peer;
-      if (isCaller) void peer.createOffer();
+      // If WebRTC negotiation throws, fall back to the server relay instead of hanging.
+      if (isCaller) peer.createOffer().catch(() => requestP2pFailed());
       fallbackTimer.current = armP2pFallback(() => requestP2pFailed(), () => opened.current);
     },
     [clearPeer, emit, requestP2pFailed],
@@ -106,10 +110,8 @@ export function usePeerChat({
   }, [localStream]);
 
   useEffect(() => {
-    if (!matched || transport !== 'none') {
-      if (transport !== 'none') setConnectFailed(false);
-      return;
-    }
+    // Every path that sets a transport also clears connectFailed.
+    if (!matched || transport !== 'none') return;
     const timer = setTimeout(() => setConnectFailed(true), CONNECT_WATCHDOG_MS);
     return () => clearTimeout(timer);
   }, [matched, transport]);
@@ -142,7 +144,7 @@ export function usePeerChat({
           startPeer(msg.d.role === 'caller');
           break;
         case 'signal':
-          void peerRef.current?.accept(msg.d.kind, msg.d.payload);
+          peerRef.current?.accept(msg.d.kind, msg.d.payload).catch(() => requestP2pFailed());
           break;
         case 'relay-enabled':
           setTransport('relay');
@@ -183,7 +185,7 @@ export function usePeerChat({
           break;
       }
     });
-  }, [onFrame, startPeer, clearPeer]);
+  }, [onFrame, startPeer, clearPeer, requestP2pFailed]);
 
   const sendMessage = useCallback(
     (text: string) => {

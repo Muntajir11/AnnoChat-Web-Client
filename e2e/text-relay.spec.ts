@@ -24,8 +24,8 @@ test('forced relay still delivers', async ({ browser }) => {
   const pageB = await b.newPage();
   await pageA.goto('/');
   await pageB.goto('/');
-  await pageA.getByText('Start Text Chat').click();
-  await pageB.getByText('Start Text Chat').click();
+  await pageA.getByRole('link', { name: 'Text chat' }).click();
+  await pageB.getByRole('link', { name: 'Text chat' }).click();
   await pageA.getByRole('button', { name: /Find/ }).click();
   await pageB.getByRole('button', { name: /Find/ }).click();
   await expect(pageA.getByText(/Matched/)).toBeVisible({ timeout: 15000 });

@@ -37,9 +37,12 @@ export default function RandomChat({ onBack }: { onBack?: () => void }) {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [chat.messages, chat.peerTyping])
 
-  useEffect(() => {
+  // Reset the report flag when the match ends (adjusting state during render).
+  const [wasMatched, setWasMatched] = useState(chat.matched)
+  if (wasMatched !== chat.matched) {
+    setWasMatched(chat.matched)
     if (!chat.matched) setReported(false)
-  }, [chat.matched])
+  }
 
   const status = chat.matched
     ? chat.connectFailed

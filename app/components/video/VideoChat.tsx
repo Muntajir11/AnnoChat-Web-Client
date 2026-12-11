@@ -44,12 +44,15 @@ export default function VideoChat({ onBack }: { onBack: () => void }) {
     if (remoteVideoRef.current) remoteVideoRef.current.srcObject = remoteStream
   }, [remoteStream])
 
-  useEffect(() => {
+  // Clear the remote video and report flag when the match ends.
+  const [wasMatched, setWasMatched] = useState(chat.matched)
+  if (wasMatched !== chat.matched) {
+    setWasMatched(chat.matched)
     if (!chat.matched) {
       setRemoteStream(null)
       setReported(false)
     }
-  }, [chat.matched])
+  }
 
   async function startCamera() {
     setMediaError(null)
@@ -81,7 +84,7 @@ export default function VideoChat({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <div className="flex flex-col h-screen bg-slate-950 text-white">
+    <div className="flex flex-col h-[100dvh] bg-slate-950 text-white">
       <header className="p-4 flex items-center gap-3 border-b border-slate-800">
         <button onClick={onBack} className="p-2 rounded-xl bg-slate-900">
           <ArrowLeft className="w-5 h-5" />

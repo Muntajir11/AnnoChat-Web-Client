@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { fetchTicket } from '../lib/ticket';
 import { config } from '../lib/config';
 import { isServerFrame, type ClientToServer, type ServerToClient } from '../lib/protocol';
@@ -43,69 +43,71 @@ export function useSignaling() {
     }, delay);
   }, [clearReconnect]);
 
-  openRef.current = async (mode, asReconnect) => {
-    const gen = guardRef.current.begin();
-    wsRef.current = null;
-    setError(null);
-    setStatus(asReconnect ? 'reconnecting' : 'connecting');
-    try {
-      const { ticket, wsUrl } = await fetchTicket(mode);
-      if (!guardRef.current.isCurrent(gen) || !wantedRef.current) return;
-      const url = wsUrl.includes('?')
-        ? `${wsUrl}&ticket=${encodeURIComponent(ticket)}`
-        : `${wsUrl}?ticket=${encodeURIComponent(ticket)}`;
-      const ws = new WebSocket(url);
-      await new Promise<void>((resolve, reject) => {
-        let settled = false;
-        const finish = (err?: Error) => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          if (err) reject(err);
-          else resolve();
-        };
-        const timer = setTimeout(() => finish(new Error('Timed out connecting')), 12_000);
-        ws.onclose = () => {
-          if (guardRef.current.isCurrent(gen)) {
-            wsRef.current = null;
-            setStatus('closed');
-            if (wantedRef.current) scheduleReconnect();
-          }
-          finish(new Error('closed'));
-        };
-        ws.onerror = () => setError('Connection error');
-        ws.onmessage = (ev) => {
-          try {
-            const parsed = JSON.parse(String(ev.data));
-            if (!isServerFrame(parsed)) return;
-            if (parsed.t === 'ready') {
-              if (!guardRef.current.isCurrent(gen)) return;
-              setSocketId(parsed.d.socketId);
-              setOnline(parsed.d.online);
-              setStatus('ready');
-              setError(null);
-              attemptRef.current = 0;
-              finish();
+  useLayoutEffect(() => {
+    openRef.current = async (mode, asReconnect) => {
+      const gen = guardRef.current.begin();
+      wsRef.current = null;
+      setError(null);
+      setStatus(asReconnect ? 'reconnecting' : 'connecting');
+      try {
+        const { ticket, wsUrl } = await fetchTicket(mode);
+        if (!guardRef.current.isCurrent(gen) || !wantedRef.current) return;
+        const url = wsUrl.includes('?')
+          ? `${wsUrl}&ticket=${encodeURIComponent(ticket)}`
+          : `${wsUrl}?ticket=${encodeURIComponent(ticket)}`;
+        const ws = new WebSocket(url);
+        await new Promise<void>((resolve, reject) => {
+          let settled = false;
+          const finish = (err?: Error) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            if (err) reject(err);
+            else resolve();
+          };
+          const timer = setTimeout(() => finish(new Error('Timed out connecting')), 12_000);
+          ws.onclose = () => {
+            if (guardRef.current.isCurrent(gen)) {
+              wsRef.current = null;
+              setStatus('closed');
+              if (wantedRef.current) scheduleReconnect();
             }
-            if (parsed.t === 'online') setOnline(parsed.d.count);
-            if (parsed.t === 'error') setError(parsed.d.message);
-            handlerRef.current?.(parsed);
-          } catch {
-            /* ignore */
+            finish(new Error('closed'));
+          };
+          ws.onerror = () => setError('Connection error');
+          ws.onmessage = (ev) => {
+            try {
+              const parsed = JSON.parse(String(ev.data));
+              if (!isServerFrame(parsed)) return;
+              if (parsed.t === 'ready') {
+                if (!guardRef.current.isCurrent(gen)) return;
+                setSocketId(parsed.d.socketId);
+                setOnline(parsed.d.online);
+                setStatus('ready');
+                setError(null);
+                attemptRef.current = 0;
+                finish();
+              }
+              if (parsed.t === 'online') setOnline(parsed.d.count);
+              if (parsed.t === 'error') setError(parsed.d.message);
+              handlerRef.current?.(parsed);
+            } catch {
+              /* ignore */
+            }
+          };
+          if (!guardRef.current.attach(gen, ws)) {
+            finish(new Error('superseded'));
+            return;
           }
-        };
-        if (!guardRef.current.attach(gen, ws)) {
-          finish(new Error('superseded'));
-          return;
-        }
-        wsRef.current = ws;
-      });
-    } catch {
-      if (!guardRef.current.isCurrent(gen)) return;
-      setStatus('closed');
-      if (wantedRef.current) scheduleReconnect();
-    }
-  };
+          wsRef.current = ws;
+        });
+      } catch {
+        if (!guardRef.current.isCurrent(gen)) return;
+        setStatus('closed');
+        if (wantedRef.current) scheduleReconnect();
+      }
+    };
+  });
 
   const send = useCallback((msg: ClientToServer) => {
     const ws = wsRef.current;

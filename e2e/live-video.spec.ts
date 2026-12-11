@@ -15,11 +15,11 @@ test('two tabs can match for video', async ({ browser }) => {
   const pageA = await a.newPage();
   const pageB = await b.newPage();
   await pageA.goto('/');
-  await pageA.getByText('Start Video Chat').click();
+  await pageA.getByRole('link', { name: 'Video chat' }).click();
   await expect(pageA.getByRole('button', { name: /Find match/ })).toBeVisible({ timeout: 15000 });
 
   await pageB.goto('/');
-  await pageB.getByText('Start Video Chat').click();
+  await pageB.getByRole('link', { name: 'Video chat' }).click();
   await expect(pageB.getByRole('button', { name: /Find match/ })).toBeVisible({ timeout: 15000 });
 
   await pageA.getByRole('button', { name: /Find match/ }).click();
