@@ -69,16 +69,16 @@ export default function RandomChat({ onBack }: { onBack?: () => void }) {
 
   return (
     <div className="flex flex-col h-[100dvh] w-full bg-gray-900 text-gray-100 overflow-hidden">
-      <header className="bg-gray-800 p-4 shadow-md flex justify-between items-center">
-        <div className="flex items-center">
+      <header className="bg-gray-800 px-3 py-3 sm:p-4 shadow-md flex justify-between items-center gap-2">
+        <div className="flex items-center min-w-0">
           {onBack && (
-            <button onClick={onBack} className="mr-3 text-gray-300 hover:text-white">
+            <button onClick={onBack} aria-label="Back" className="mr-3 shrink-0 text-gray-300 hover:text-white">
               <ArrowLeft className="w-6 h-6" />
             </button>
           )}
-          <h1 className="text-xl font-bold text-emerald-400">AnnoChat</h1>
+          <h1 className="text-xl font-bold text-emerald-400 truncate">AnnoChat</h1>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {chat.matched && (
             <button
               type="button"
@@ -89,14 +89,15 @@ export default function RandomChat({ onBack }: { onBack?: () => void }) {
               }}
               className="bg-gray-700 px-3 py-2 rounded-full text-sm disabled:opacity-50"
               title={reported ? "Reported" : "Report"}
+              aria-label={reported ? "Reported" : "Report this stranger"}
             >
               <Flag className="w-4 h-4" />
             </button>
           )}
-          <div className="flex items-center bg-gray-700 px-3 py-2 rounded-full text-sm" title="Includes you">
+          <div className="flex items-center whitespace-nowrap bg-gray-700 px-3 py-2 rounded-full text-sm" title="Includes you">
             <Users className="w-5 h-5 mr-2 text-emerald-400" />
             <span>{signaling.online} online</span>
-            <span className="ml-1 text-xs text-gray-400">incl. you</span>
+            <span className="ml-1 hidden sm:inline text-xs text-gray-400">incl. you</span>
           </div>
         </div>
       </header>
@@ -142,7 +143,7 @@ export default function RandomChat({ onBack }: { onBack?: () => void }) {
             type="button"
             onClick={() => chat.find()}
             disabled={signaling.status !== "ready"}
-            className="bg-gray-700 hover:bg-gray-600 text-white px-4 py-3 rounded-full disabled:opacity-50 flex items-center space-x-2"
+            className="shrink-0 bg-gray-700 hover:bg-gray-600 text-white px-4 py-3 rounded-full disabled:opacity-50 flex items-center space-x-2"
           >
             <span>Find</span>
             <RefreshCw className="w-5 h-5" />
@@ -152,14 +153,14 @@ export default function RandomChat({ onBack }: { onBack?: () => void }) {
           <button
             type="button"
             onClick={() => chat.cancel()}
-            className="bg-red-600 text-white px-4 py-3 rounded-full flex items-center space-x-2"
+            className="shrink-0 bg-red-600 text-white px-4 py-3 rounded-full flex items-center space-x-2"
           >
             <span>Cancel</span>
             <XCircle className="w-5 h-5" />
           </button>
         )}
         {chat.matched && (
-          <button type="button" onClick={() => chat.leave()} className="bg-red-600 text-white p-3 rounded-full">
+          <button type="button" onClick={() => chat.leave()} aria-label="Leave chat" className="shrink-0 bg-red-600 text-white p-3 rounded-full">
             <XCircle className="w-5 h-5" />
           </button>
         )}
@@ -176,12 +177,13 @@ export default function RandomChat({ onBack }: { onBack?: () => void }) {
           }}
           placeholder={placeholder}
           disabled={!chat.matched || chat.transport === "none"}
-          className="flex-1 bg-gray-700 rounded-full px-4 py-3 focus:outline-none"
+          className="flex-1 min-w-0 bg-gray-700 rounded-full px-4 py-3 focus:outline-none"
         />
         <button
           type="submit"
           disabled={!chat.matched || !inputValue.trim() || chat.transport === "none"}
-          className="bg-emerald-600 text-white p-3 rounded-full disabled:opacity-50"
+          aria-label="Send message"
+          className="shrink-0 bg-emerald-600 text-white p-3 rounded-full disabled:opacity-50"
         >
           <Send className="w-5 h-5" />
         </button>

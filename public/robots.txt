@@ -3,7 +3,7 @@ User-agent: *
 Allow: /
 
 # Host
-Host: https://annochat.me
+Host: https://annnochat.me
 
 # Sitemaps
-Sitemap: https://annochat.me/sitemap.xml
+Sitemap: https://annnochat.me/sitemap.xml
